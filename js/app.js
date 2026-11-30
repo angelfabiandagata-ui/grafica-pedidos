@@ -5,7 +5,7 @@
 
 const API_URL = "https://script.google.com/macros/s/AKfycbym2Qrvsgm4bez5jtzBmA92tRhoWZGTtNiVutmi2als0rQr1U4kjnFiNQuFFVptqUEN/exec";
 
-const EMPLOYEES = ["Juan", "María", "Pedro", "Otro"];
+const EMPLOYEES = ["Micaela", "Facundo", "Joaco", "Fabian"];
 
 const STATUSES = [
   "Pendiente",
