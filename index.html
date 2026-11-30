@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <title>Gráfica Pedidos</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">G</div>
+        <div>
+          <h2>Gráfica</h2>
+          <span>Gestión de pedidos</span>
+        </div>
+      </div>
+
+      <nav>
+        <a class="nav-link active" href="#pedidos">
+          <span>▦</span> Pedidos
+        </a>
+        <a class="nav-link" href="#archivo">
+          <span>▤</span> Archivados
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <span class="online-dot"></span>
+        Modo de demostración
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1>Gestión de pedidos</h1>
+          <p>Administrá y seguí todos los trabajos de la gráfica.</p>
+        </div>
+        <button class="primary-button" id="newOrderBtn">
+          + Nuevo pedido
+        </button>
+      </header>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Total activos</span>
+          <strong id="totalCount">0</strong>
+          <span class="stat-note">Pedidos en seguimiento</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Pendientes</span>
+          <strong id="pendingCount">0</strong>
+          <span class="stat-note">Esperando producción</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">En producción</span>
+          <strong id="productionCount">0</strong>
+          <span class="stat-note">Trabajos en curso</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Terminados</span>
+          <strong id="finishedCount">0</strong>
+          <span class="stat-note">Listos para entregar</span>
+        </div>
+      </section>
+
+      <section class="orders-section" id="pedidos">
+        <div class="section-heading">
+          <div>
+            <h2>Pedidos activos</h2>
+            <p>Consultá y actualizá los trabajos.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Buscar por cliente o trabajo..."
+          >
+          <select id="statusFilter">
+            <option value="all">Todos los estados</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="En producción">En producción</option>
+            <option value="Terminado">Terminado</option>
+            <option value="Cobrado">Cobrado</option>
+          </select>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>TRABAJO / CLIENTE</th>
+                <th>FECHA</th>
+                <th>RESPONSABLE</th>
+                <th>IMPORTE</th>
+                <th>ESTADO</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="ordersTable">
+              <!-- Pedidos generados con JavaScript -->
+            </tbody>
+          </table>
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">▤</div>
+            <h3>No hay pedidos todavía</h3>
+            <p>Cuando cargues un trabajo, aparecerá en esta lista.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="orders-section archive-section" id="archivo">
+        <div class="section-heading">
+          <div>
+            <h2>Pedidos archivados</h2>
+            <p>Trabajos finalizados hace más de 72 horas.</p>
+          </div>
+        </div>
+        <div id="archiveList" class="archive-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal de nuevo pedido -->
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2>Nuevo pedido</h2>
+          <p>Completá los datos del trabajo.</p>
+        </div>
+        <button class="close-button" id="closeModal">×</button>
+      </div>
+
+      <form id="orderForm">
+        <label for="client">Nombre del cliente *</label>
+        <input id="client" required placeholder="Ej. Juan Pérez">
+
+        <label for="phone">Teléfono</label>
+        <input id="phone" type="tel" placeholder="Ej. 266 123456">
+
+        <label for="description">¿Qué hay que hacer? *</label>
+        <textarea id="description" required rows="3"
+          placeholder="Describí el trabajo..."></textarea>
+
+        <div class="form-row">
+          <div>
+            <label for="amount">Importe ($)</label>
+            <input id="amount" type="number" min="0" step="0.01"
+              placeholder="0">
+          </div>
+          <div>
+            <label for="employee">Quién carga el pedido *</label>
+            <select id="employee" required></select>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" id="cancelModal">
+            Cancelar
+          </button>
+          <button type="submit" class="primary-button">
+            Guardar pedido
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>
