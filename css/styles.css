@@ -508,3 +508,44 @@ td small {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* BOTÓN DE COBRO */
+
+.paid-button,
+.archive-button {
+  border: none;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+  white-space: nowrap;
+}
+
+.paid-button.is-unpaid {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.paid-button.is-paid {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.paid-button:hover,
+.archive-button:hover {
+  filter: brightness(0.95);
+  transform: translateY(-1px);
+}
+
+/* BOTÓN ARCHIVAR */
+
+.archive-button {
+  background: #e8edf5;
+  color: #334155;
+}
+
+.archive-button:hover {
+  background: #dbe4f0;
+}

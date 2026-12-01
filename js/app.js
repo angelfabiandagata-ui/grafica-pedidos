@@ -1,17 +1,21 @@
 
 // ==========================================
-// GRÁFICA PEDIDOS - Conexión con Google Sheets
+// GRÁFICA PEDIDOS - NUEVA VERSIÓN
 // ==========================================
 
 const API_URL = "https://script.google.com/macros/s/AKfycbym2Qrvsgm4bez5jtzBmA92tRhoWZGTtNiVutmi2als0rQr1U4kjnFiNQuFFVptqUEN/exec";
 
-const EMPLOYEES = ["Micaela", "Facundo", "Joaco", "Fabian"];
+const EMPLOYEES = [
+  "Micaela",
+  "Facundo",
+  "Joaco",
+  "Fabian"
+];
 
 const STATUSES = [
   "Pendiente",
   "En producción",
-  "Terminado",
-  "Cobrado"
+  "Terminado"
 ];
 
 let orders = [];
@@ -46,15 +50,12 @@ function init() {
   document.getElementById("ordersTable")
     .addEventListener("change", changeStatus);
 
-  document.getElementById("orderModal")
-    .addEventListener("click", event => {
-      if (event.target.id === "orderModal") closeModal();
-    });
+  document.getElementById("ordersTable")
+    .addEventListener("click", handleOrderActions);
 
   createRequestFrame();
   loadOrders();
 
-  // Actualizar los pedidos cada 30 segundos.
   setInterval(loadOrders, 30000);
 }
 
@@ -108,6 +109,7 @@ function submitFormToAppsScript(action, order) {
     }
   });
 }
+
 
 // ==========================================
 // CONSULTAR GOOGLE SHEETS (JSONP)
@@ -213,7 +215,6 @@ async function verifyOperation(action, order) {
   const delayMs = 1000;
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
-
     await new Promise(resolve =>
       setTimeout(resolve, delayMs)
     );
@@ -229,7 +230,6 @@ async function verifyOperation(action, order) {
         orders = currentOrders;
         renderOrders();
         renderArchive();
-
         return true;
       }
     }
@@ -239,14 +239,36 @@ async function verifyOperation(action, order) {
         item => item.id === order.id
       );
 
-      if (
-        updatedOrder &&
-        updatedOrder.status === order.status
-      ) {
+      if (updatedOrder && updatedOrder.status === order.status) {
         orders = currentOrders;
         renderOrders();
         renderArchive();
+        return true;
+      }
+    }
 
+    if (action === "togglePaid") {
+      const updatedOrder = currentOrders.find(
+        item => item.id === order.id
+      );
+
+      if (updatedOrder && updatedOrder.paid === order.paid) {
+        orders = currentOrders;
+        renderOrders();
+        renderArchive();
+        return true;
+      }
+    }
+
+    if (action === "archive") {
+      const archivedOrder = currentOrders.find(
+        item => item.id === order.id
+      );
+
+      if (archivedOrder && archivedOrder.archived) {
+        orders = currentOrders;
+        renderOrders();
+        renderArchive();
         return true;
       }
     }
@@ -268,14 +290,14 @@ async function sendOrder(action, order) {
     if (!saved) {
       throw new Error(
         "Google Sheets no confirmó el guardado. " +
-        "Revisá la implementación y los permisos de Apps Script."
+        "Revisá la conexión y los permisos."
       );
     }
 
     return true;
 
   } catch (error) {
-    console.error("Error al enviar el pedido:", error);
+    console.error("Error al enviar:", error);
 
     alert(
       error.message || "No se pudo enviar la solicitud."
@@ -284,6 +306,7 @@ async function sendOrder(action, order) {
     return false;
   }
 }
+
 
 // ==========================================
 // EMPLEADOS
@@ -318,7 +341,7 @@ function closeModal() {
 }
 
 // ==========================================
-// CARGAR NUEVO PEDIDO
+// CREAR PEDIDO
 // ==========================================
 
 async function saveOrder(event) {
@@ -331,16 +354,12 @@ async function saveOrder(event) {
         Math.random().toString(36).slice(2),
 
     client: document.getElementById("client").value.trim(),
-
     phone: document.getElementById("phone").value.trim(),
-
     description: document.getElementById("description")
       .value.trim(),
-
     amount: Number(
       document.getElementById("amount").value
     ) || 0,
-
     employee: document.getElementById("employee").value
   };
 
@@ -360,17 +379,14 @@ async function saveOrder(event) {
 
   if (success) {
     closeModal();
-
     document.getElementById("orderForm").reset();
 
-    alert(
-      "¡Pedido guardado correctamente en Google Sheets!"
-    );
+    alert("¡Pedido guardado correctamente!");
   }
 }
 
 // ==========================================
-// CAMBIAR ESTADO DE UN PEDIDO
+// CAMBIAR ESTADO DEL TRABAJO
 // ==========================================
 
 async function changeStatus(event) {
@@ -384,7 +400,6 @@ async function changeStatus(event) {
   if (!STATUSES.includes(newStatus)) return;
 
   const order = orders.find(item => item.id === id);
-
   if (!order) return;
 
   const previousStatus = order.status;
@@ -403,6 +418,77 @@ async function changeStatus(event) {
 
   event.target.disabled = false;
 }
+
+// ==========================================
+// COBRAR / MARCAR NO COBRADO
+// ==========================================
+
+async function togglePaid(id) {
+  const order = orders.find(item => item.id === id);
+
+  if (!order || order.archived) return;
+
+  const newPaidStatus = !order.paid;
+
+  const success = await sendOrder("togglePaid", {
+    id: id,
+    paid: newPaidStatus
+  });
+
+  if (success) {
+    alert(
+      newPaidStatus
+        ? "¡Pedido marcado como COBRADO!"
+        : "El pedido volvió a figurar como NO COBRADO."
+    );
+  }
+}
+
+// ==========================================
+// ARCHIVAR PEDIDO MANUALMENTE
+// ==========================================
+
+async function archiveOrder(id) {
+  const order = orders.find(item => item.id === id);
+
+  if (!order || order.archived) return;
+
+  const confirmation = confirm(
+    "¿Querés archivar este pedido?\n\n" +
+    "Estará disponible en el archivo durante 72 horas. " +
+    "Después se eliminará definitivamente."
+  );
+
+  if (!confirmation) return;
+
+  const success = await sendOrder("archive", {
+    id: id
+  });
+
+  if (success) {
+    alert("Pedido archivado correctamente.");
+  }
+}
+
+// ==========================================
+// ACCIONES DE LOS BOTONES DE LA TABLA
+// ==========================================
+
+async function handleOrderActions(event) {
+  const paidButton = event.target.closest(".paid-button");
+
+  if (paidButton) {
+    await togglePaid(paidButton.dataset.id);
+    return;
+  }
+
+  const archiveButton = event.target.closest(".archive-button");
+
+  if (archiveButton) {
+    await archiveOrder(archiveButton.dataset.id);
+  }
+}
+
 
 // ==========================================
 // MOSTRAR PEDIDOS ACTIVOS
@@ -471,7 +557,27 @@ function renderOrders() {
           </select>
         </td>
 
-        <td>—</td>
+        <td>
+          <button
+            type="button"
+            class="paid-button ${order.paid ? "is-paid" : "is-unpaid"}"
+            data-id="${escapeHTML(order.id)}">
+
+            ${order.paid ? "Cobrado" : "No cobrado"}
+
+          </button>
+        </td>
+
+        <td>
+          <button
+            type="button"
+            class="archive-button"
+            data-id="${escapeHTML(order.id)}">
+
+            Archivar
+
+          </button>
+        </td>
       </tr>
     `;
   }).join("");
@@ -535,6 +641,10 @@ function renderArchive() {
           ${escapeHTML(order.client)} ·
           ${escapeHTML(order.employee)}
         </small>
+        <br>
+        <small>
+          ${order.paid ? "Cobrado" : "No cobrado"}
+        </small>
       </div>
 
       <small>
@@ -581,3 +691,4 @@ function escapeHTML(value) {
 // ==========================================
 
 init();
+
